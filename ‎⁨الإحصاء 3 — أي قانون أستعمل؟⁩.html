@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الإحصاء 3 — أي قانون أستعمل؟</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f8fc;--card:#fff;--tx:#1d2433;--mu:#5b667a;--ac:#1a3c6e;--ac2:#e6eefb;--ok:#2a7a3a;--okbg:#eaf6ec;--bd:#cfd8e6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#9aa6bd;--ac:#8db4f0;--ac2:#25304a;--ok:#7fd18c;--okbg:#1c2e22;--bd:#33405a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#9aa6bd;--ac:#8db4f0;--ac2:#25304a;--ok:#7fd18c;--okbg:#1c2e22;--bd:#33405a}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif;line-height:1.7;padding:14px}
+.w{max-width:680px;margin:0 auto}
+h1{font-size:1.3rem;color:var(--ac);margin:4px 0}
+.sub{color:var(--mu);font-size:.9rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+.q{font-weight:700;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:right;background:var(--ac2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--ac)}
+.opt small{display:block;color:var(--mu)}
+.back{background:none;border:none;color:var(--ac);font:inherit;cursor:pointer;padding:4px 0}
+.res h2{margin:0 0 6px;color:var(--ok);font-size:1.15rem}
+.res{background:var(--okbg);border-color:var(--ok)}
+.f{direction:ltr;text-align:center;font-size:1.05rem;background:var(--card);border-radius:8px;padding:8px;margin:6px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:6px 0}
+td{border:1px solid var(--bd);padding:4px 8px}td:first-child{width:62px;text-align:center;font-weight:700;direction:ltr;color:var(--ac)}
+.cl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cl label{flex:1 1 90px;font-size:.85rem;color:var(--mu)}
+.cl input{width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);direction:ltr}
+.out{direction:ltr;text-align:left;font-family:monospace;font-size:.95rem;background:var(--card);border-radius:8px;padding:8px;line-height:1.8}
+.tip{font-size:.9rem;color:var(--mu)}
+.prog{font-size:.8rem;color:var(--mu)}
+</style></head><body><div class="w">
+<h1>الإحصاء 3 — أي قانون أستعمل؟</h1>
+<div class="sub">جاوب على الأسئلة وراح توصلك للتوزيع (منفصل، متصل، أو تقريب)، مع معنى الرموز وكيف تستخرجها من نص التمرين.</div>
+<div id="app"></div>
+</div>
+<script>
+var app=document.getElementById('app'),hist=[];
+var D={
+ber:{n:'توزيع برنولي',s:'B(1; p)',why:'تجربة واحدة فقط ونتيجتان: نجاح أو فشل.',
+ f:['P(X=k) = p<sup>k</sup> q<sup>1−k</sup> , k∈{0,1}','E(X) = p &nbsp;&nbsp; V(X) = pq'],
+ sym:[['p','احتمال النجاح (يُعطى أو يُحسب من النسبة)'],['q','احتمال الفشل = 1 − p'],['k','0 أو 1']],
+ ex:'لاعب يصيب الهدف باحتمال 0.3 في رمية واحدة: p = 0.3 ، E = 0.3 ، V = 0.3×0.7 = 0.21',
+ par:[['p',0.3]],keys:'p'},
+bin:{n:'توزيع ثنائي الحدين',s:'B(n; p)',why:'تعدّ النجاحات في n محاولة مستقلة، واحتمال النجاح p ثابت (مع إرجاع، أو مجتمع كبير جداً).',
+ f:['P(X=k) = C(n,k) p<sup>k</sup> q<sup>n−k</sup> , k = 0…n','E(X) = np &nbsp;&nbsp; V(X) = npq &nbsp;&nbsp; σ = √(npq)'],
+ sym:[['n','عدد المحاولات (عدد المسحوبات / الرميات)'],['p','احتمال النجاح في محاولة واحدة (نسبة مئوية → عشرية)'],['q','1 − p'],['k','عدد النجاحات التي يسألون عنها']],
+ ex:'رمي قطعة نقد 12 مرة: n = 12 ، p = 0.5 ← ثم P(X≤3) = P(0)+P(1)+P(2)+P(3)',
+ par:[['n',12],['p',0.5]],keys:'n,p'},
+geo:{n:'توزيع هندسي',s:'G(p)',why:'تعدّ المحاولات حتى أول نجاح (عبارات مثل «إلى أن يجيب أحدهم»).',
+ f:['P(X=k) = q<sup>k−1</sup> p , k = 1,2,3…','E(X) = 1/p &nbsp;&nbsp; V(X) = q/p² &nbsp;&nbsp; σ = √V'],
+ sym:[['p','احتمال النجاح في محاولة واحدة'],['q','1 − p'],['k','رقم المحاولة التي يظهر فيها أول نجاح']],
+ ex:'p = 1/78: المتوسط E = 78 شخصاً ، V = 77×78 = 6006',
+ par:[['p',1/78]],keys:'p'},
+hyp:{n:'توزيع فوق الهندسي',s:'H(n; N; p)',why:'سحب n عنصراً بدون إرجاع من مجتمع محدود N، فيه N₁ عنصر «ناجح».',
+ f:['P(X=k) = C(N₁,k)·C(N₂,n−k) / C(N,n)','E(X) = np &nbsp;&nbsp; V(X) = npq·(N−n)/(N−1) &nbsp;&nbsp; p = N₁/N'],
+ sym:[['N','العدد الكلي في المجتمع'],['N₁','عدد العناصر «الناجحة» في المجتمع (التي يسألون عنها)'],['N₂','باقي العناصر = N − N₁'],['n','حجم العينة المسحوبة'],['k','عدد الناجحين في العينة']],
+ ex:'100 علبة فيها 10 معيبة، نسحب 20: N=100 ، N₁=10 ، N₂=90 ، n=20 ، p=0.1',
+ par:[['N',100],['N1',10],['n',20]],keys:'N,N1,n'},
+poi:{n:'توزيع بواسون',s:'P(λ)',why:'تعدّ مرات وقوع حدث خلال فترة زمنية، ويُعطى لك المتوسط.',
+ f:['P(X=k) = e<sup>−λ</sup> λ<sup>k</sup> / k! , k = 0,1,2,…','E(X) = V(X) = λ'],
+ sym:[['λ','متوسط الحدوث في الفترة المطلوبة. إذا تغيّرت الفترة اضرب λ في طولها'],['k','عدد مرات الحدوث المسؤول عنها'],['e','≈ 2.718']],
+ ex:'10 هزات في السنة: في 3 أشهر λ = 10×3/12 = 2.5 ، و«عنيفة 10%» تعطي λ = 1',
+ par:[['λ',2]],keys:'l'},
+nor:{n:'التوزيع الطبيعي',s:'N(μ; σ²)',why:'منحنى جرسي متماثل حول المتوسط. الاحتمال = مساحة تحت المنحنى، فاحتمال قيمة واحدة = 0 (لا فرق بين < و ≤).',
+ f:['Z = (X − μ)/σ ~ N(0;1) &nbsp; (الخطوة الذهبية)','P(X≤x) = F(z) &nbsp;|&nbsp; P(X≥x) = 1−F(z) &nbsp;|&nbsp; P(x₁≤X≤x₂) = F(z₂)−F(z₁)','F(−z) = 1 − F(z) &nbsp; (الجدول يعطي الموجب فقط)'],
+ sym:[['μ','المتوسط (مركز الجرس)'],['σ','الانحراف المعياري = جذر التباين. إذا أعطوك σ² فخذ جذرها'],['x','القيمة المطلوبة'],['z','عدد الانحرافات عن المتوسط'],['F(z)','P(Z ≤ z) من جدول الطبيعي المعياري']],
+ ex:'X ~ N(100; 5²) ، P(X>105): z = (105−100)/5 = 1 ← 1 − F(1) = 1 − 0.8413 = 0.1587',
+ par:[['μ',100,'m'],['σ',5,'s'],['x₂',110,'x2']],kl:'x₁',kd:105,
+ cx:function(v,x){var z=(x-v.m)/v.s,z2=(v.x2-v.m)/v.s;return 'z = '+fmt(z)+'<br>P(X ≤ x₁) = '+fmt(Phi(z))+'<br>P(X ≥ x₁) = '+fmt(1-Phi(z))+'<br>P(x₁ ≤ X ≤ x₂) = '+fmt(Phi(z2)-Phi(z))}},
+uni:{n:'التوزيع المنتظم',s:'U(a; b)',why:'كل القيم في المجال ]a,b[ متساوية الحظ.',
+ f:['f(x) = 1/(b−a) &nbsp;,&nbsp; F(x) = (x−a)/(b−a)','E = (a+b)/2 (منتصف المجال) &nbsp; V = (b−a)²/12'],
+ sym:[['a','بداية المجال'],['b','نهاية المجال'],['x','القيمة المطلوبة']],
+ ex:'U(0;10): P(X<3) = 3/10 = 0.3 ، E = 5 ، V = 100/12 ≈ 8.33',
+ par:[['a',0],['b',10]],kl:'x',kd:3,
+ cx:function(v,x){var F=Math.min(1,Math.max(0,(x-v.a)/(v.b-v.a)));return 'P(X < x) = '+fmt(F)+'<br>P(X > x) = '+fmt(1-F)+'<br>E = '+fmt((v.a+v.b)/2)+' &nbsp; V = '+fmt(Math.pow(v.b-v.a,2)/12)}},
+exp:{n:'التوزيع الأسي',s:'E(λ)',why:'الزمن بين حدثين متتاليين (مدة خدمة أو انتظار). عديم الذاكرة، فلا يناسب ما «يتقادم» مثل عمر آلة أو إنسان.',
+ f:['f(x) = λe<sup>−λx</sup> &nbsp;,&nbsp; F(x) = 1 − e<sup>−λx</sup> &nbsp;,&nbsp; x ≥ 0','E = 1/λ &nbsp; V = 1/λ²'],
+ sym:[['λ','معدل الحدوث = 1 / متوسط الزمن'],['x','الزمن المطلوب'],['بواسون','عدد الأحداث في الفترة ~ بواسون، والمدة بين حدثين ~ أسي']],
+ ex:'متوسط خدمة الزبون 2 دقيقة ⇒ λ = 1/2 ⇒ P(X<1) = 1 − e<sup>−0.5</sup> ≈ 0.393',
+ par:[['λ',0.5,'l']],kl:'x',kd:1,
+ cx:function(v,x){var F=x<0?0:1-Math.exp(-v.l*x);return 'P(X ≤ x) = '+fmt(F)+'<br>P(X > x) = '+fmt(1-F)+'<br>E = '+fmt(1/v.l)+' &nbsp; V = '+fmt(1/(v.l*v.l))}},
+gam:{n:'توزيع غاما',s:'G(α; β)',why:'متغير موجب (x ≥ 0) مثل أزمنة البقاء أو الفحص أو الانتظار. الأسي حالة خاصة منه (α = 1).',
+ f:['E = αβ &nbsp; V = αβ²'],
+ sym:[['α','معلمة الشكل'],['β','معلمة المقياس'],['α = 1','يصبح أسياً بمعدل λ = 1/β']],
+ ex:'f(x) = (x/4)e<sup>−x/2</sup> ⇒ α = 2 ، β = 2 ⇒ E = 4 سنوات ، V = 8',
+ par:[['α',2,'a'],['β',2,'b']],kl:'x',kd:4,
+ cx:function(v,x){var s='E = '+fmt(v.a*v.b)+' &nbsp; V = '+fmt(v.a*v.b*v.b);if(v.a%1===0&&v.a>0&&x>=0){var u=x/v.b,t=1,sum=0;for(var j=0;j<v.a;j++){sum+=t;t*=u/(j+1)}s='P(X ≤ x) = '+fmt(1-Math.exp(-u)*sum)+'<br>'+s}return s}},
+bet:{n:'توزيع بيتا',s:'B(α; β)',why:'متغير بين 0 و 1: نسب مثل الرطوبة أو المعولية.',
+ f:['f(x) ∝ x<sup>α−1</sup>(1−x)<sup>β−1</sup> &nbsp;,&nbsp; 0 ≤ x ≤ 1','ثابت الكثافة = Γ(α+β) / (Γ(α)Γ(β))','E = α/(α+β) &nbsp; V = αβ / [(α+β)²(α+β+1)]'],
+ sym:[['α و β','معلمتا الشكل'],['x','قيمة بين 0 و 1'],['Γ','دالة غاما: Γ(n) = (n−1)! للأعداد الصحيحة']],
+ ex:'α = β = 3 ⇒ f(x) = 30x²(1−x)² ، E = 0.5 ، V = 9/252 ≈ 0.036',
+ par:[['α',3,'a'],['β',3,'b']],kl:'x',kd:0.5,
+ cx:function(v,x){var a=v.a,b=v.b,c=Math.exp(lg(a+b)-lg(a)-lg(b));return 'f(x) = '+fmt(c*Math.pow(x,a-1)*Math.pow(1-x,b-1))+'<br>E = '+fmt(a/(a+b))+' &nbsp; V = '+fmt(a*b/(Math.pow(a+b,2)*(a+b+1)))}},
+chi:{n:'توزيع كاي تربيع',s:'χ²(n)',why:'موجب وملتوٍ لليمين. يُستعمل لاختبار تباين، تساوي التباينات، حسن المطابقة، والاستقلالية.',
+ f:['نقرأ الجدول من (α ; n) فنجد χ²<sub>α;n</sub>'],
+ sym:[['n','درجات الحرية'],['α','الاحتمال المقابل في الجدول']],ex:'يقترب من الطبيعي كلما كبرت درجات الحرية',par:[],nc:1},
+stu:{n:'توزيع ستيودنت',s:'t(n)',why:'متماثل حول 0 وأثقل ذيلاً من الطبيعي. لاختبارات المتوسط في العينات الصغيرة.',
+ f:['t<sub>1−α</sub> = −t<sub>α</sub> &nbsp; (حيلة الاحتمالات الصغيرة)','الجدول يعطي القيم لـ α > 0.5 فقط'],
+ sym:[['n','درجات الحرية'],['α','الاحتمال المقابل في الجدول']],ex:'عملياً نعوّضه بالطبيعي عند n ≥ 30',par:[],nc:1},
+fis:{n:'توزيع فيشر',s:'F(n₁; n₂)',why:'موجب وملتوٍ قليلاً لليمين. يُستعمل لمقارنة تباينين.',
+ f:['F<sub>α;n₁;n₂</sub> = 1 / F<sub>1−α;n₂;n₁</sub> &nbsp; (حيلة الاحتمالات الصغيرة)','الجدول غالباً لـ α = 0.95 أو 0.99'],
+ sym:[['n₁','درجات حرية البسط'],['n₂','درجات حرية المقام'],['α','الاحتمال المقابل في الجدول']],ex:'نقرأ من الجدول بدلالة (α ; n₁ ; n₂)',par:[],nc:1},
+bp:{n:'تقريب ثنائي الحدين بواسون',s:'B(n;p) ≈ P(λ)',why:'حدث نادر (p صغير) في عدد كبير من المحاولات هو بالضبط وضع بواسون.',
+ f:['الشروط: n ≥ 30 ، p ≤ 0.05 ، np < 5','المعلم الجديد: λ = np'],
+ sym:[['n','عدد المحاولات'],['p','احتمال النجاح (صغير)'],['λ','np']],
+ ex:'نسبة المصابين 0.001 في حي من 3000 شخص: np = 3 < 5 ⇒ λ = 3 ، P(X=0) = e<sup>−3</sup> ≈ 0.0498',
+ par:[['n',3000],['p',0.001]],kd:0,
+ cx:function(v,k){return 'n ≥ 30 '+ok(v.n>=30)+' , p ≤ 0.05 '+ok(v.p<=0.05)+' , np &lt; 5 '+ok(v.n*v.p<5)+'<br>exact P(X='+k+') = '+fmt(pmf('bin',k,v))+'<br>approx P(X='+k+') = '+fmt(pmf('poi',k,{l:v.n*v.p}))}},
+hb:{n:'تقريب فوق الهندسي بثنائي الحدين',s:'H(n;N;p) ≈ B(n;p)',why:'العينة صغيرة جداً بالنسبة للمجتمع، فالسحب بدون إرجاع لا يغيّر p تقريباً، ومعامل التصحيح (N−n)/(N−1) ≈ 1.',
+ f:['الشرط: n/N &lt; 0.1','E = np &nbsp; V ≈ npq &nbsp; p = N₁/N'],
+ sym:[['N','حجم المجتمع'],['N₁','عدد العناصر «الناجحة» فيه'],['n','حجم العينة'],['p','N₁/N']],
+ ex:'N = 1000 ، N₁ = 100 ، n = 20: n/N = 0.02 &lt; 0.1 ⇒ نستعمل B(20; 0.1)',
+ par:[['N',1000],['N₁',100,'N1'],['n',20]],kd:2,
+ cx:function(v,k){return 'n/N = '+fmt(v.n/v.N)+' (&lt; 0.1 '+ok(v.n/v.N<0.1)+')<br>exact P(X='+k+') = '+fmt(pmf('hyp',k,v))+'<br>approx P(X='+k+') = '+fmt(pmf('bin',k,{n:v.n,p:v.N1/v.N}))}},
+bn:{n:'تقريب ثنائي الحدين بالطبيعي',s:'B(n;p) ≈ N(μ; σ²)',why:'عدد كبير من المحاولات مع p ليس قريباً من 0 ولا من 1.',
+ f:['الشروط: n ≥ 30 ، np > 5 ، nq > 5','μ = np &nbsp; σ = √(npq)','الخطوات: تحقق من الشروط ← احسب μ و σ ← صحّح الاستمرارية ← Z ← الجدول'],
+ sym:[['n','عدد المحاولات'],['np','للنجاحات المتوقعة'],['nq','للفشل المتوقع'],['μ , σ','معلما الطبيعي الجديد']],
+ ex:'60% ينجحون، نختار 30 طالباً: μ = 18 ، σ = √7.2 ≈ 2.68. P(X>20) = P(X≥20.5): z = 2.5/2.68 ≈ 0.93 ← 1 − 0.8238 = 0.1762',
+ par:[['n',30],['p',0.6]],kd:20,
+ nt:['تصحيح الاستمرارية (متقطع ← متصل): ما «يشمل» a نوسّعه 0.5، وما «يستبعد» a نضيّقه 0.5','<table><tr><td>المطلوب</td><td dir="ltr">P(X=a)</td><td dir="ltr">P(X≤a)</td><td dir="ltr">P(X&lt;a)</td><td dir="ltr">P(X≥a)</td><td dir="ltr">P(X&gt;a)</td></tr><tr><td>يصبح</td><td dir="ltr">P(a−0.5≤X≤a+0.5)</td><td dir="ltr">P(X≤a+0.5)</td><td dir="ltr">P(X≤a−0.5)</td><td dir="ltr">P(X≥a−0.5)</td><td dir="ltr">P(X≥a+0.5)</td></tr></table>'],
+ cx:function(v,k){var m=v.n*v.p,s=Math.sqrt(m*(1-v.p));return 'n ≥ 30 '+ok(v.n>=30)+' , np &gt; 5 '+ok(m>5)+' , nq &gt; 5 '+ok(v.n-m>5)+'<br>μ = '+fmt(m)+' &nbsp; σ = '+fmt(s)+'<br>exact P(X ≤ '+k+') = '+fmt(cu('bin',k,v))+'<br>approx P(X ≤ '+k+'.5) = '+fmt(Phi((k+0.5-m)/s))}},
+pn:{n:'تقريب بواسون بالطبيعي',s:'P(λ) ≈ N(μ; σ²)',why:'عندما يكون متوسط الحدوث كبيراً. لا تنس تصحيح الاستمرارية (الجدول في تقريب ثنائي الحدين بالطبيعي).',
+ f:['الشرط: λ ≥ 10','μ = λ &nbsp; σ = √λ'],
+ sym:[['λ','متوسط الحدوث'],['μ , σ','λ و √λ']],
+ ex:'λ = 10 مكالمات في 8 ساعات: P(X>15) = P(X≥15.5): z = 5.5/√10 ≈ 1.74 ← 1 − 0.9591 = 0.0409',
+ par:[['λ',10,'l']],kd:15,
+ cx:function(v,k){return 'λ ≥ 10 '+ok(v.l>=10)+'<br>exact P(X ≤ '+k+') = '+fmt(cu('poi',k,v))+'<br>approx P(X ≤ '+k+'.5) = '+fmt(Phi((k+0.5-v.l)/Math.sqrt(v.l)))}},
+tn:{n:'تقريب كاي تربيع وستيودنت وفيشر بالطبيعي',s:'χ² , t , F ≈ N',why:'تقترب الثلاثة من الطبيعي كلما كبرت درجات الحرية (ستيودنت عملياً عند n ≥ 30).',
+ f:['الشرط: درجات الحرية كبيرة'],sym:[['n','درجات الحرية']],ex:'نعوّض الجدول بالطبيعي المعياري عند n كبير',par:[],nc:1}
+};
+D.pn.nt=D.bn.nt;
+function ok(c){return c?'✓':'✗'}
+function cu(t,k,v){var s=0;for(var i=0;i<=k;i++)s+=pmf(t,i,v);return s}
+function Phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5],y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);for(var j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x)}
+var Q={
+start:{q:'ما نوع المتغير في التمرين؟',o:[
+ ['منفصل: أعدّ (عدد نجاحات، عدد مرضى...)','disc','ثنائي الحدين، بواسون، هندسي...'],
+ ['متصل: أقيس (زمن، وزن، نسبة...)','cont','طبيعي، منتظم، أسي...'],
+ ['أريد تقريب توزيع صعب الحساب','approx','بواسون، طبيعي...']]},
+cont:{q:'كيف تصف المتغير؟',o:[
+ ['قيم حول متوسط على شكل جرس','nor','مثال: «يتبع قانوناً طبيعياً»'],
+ ['كل القيم في مجال متساوية الحظ','uni'],
+ ['الزمن بين حدثين، أو مدة خدمة / انتظار','exp'],
+ ['زمن بقاء أو فحص موجب','gam','الأسي حالة خاصة منه'],
+ ['نسبة بين 0 و 1','bet','رطوبة، معولية'],
+ ['أحتاج جدول اختبار','samp','تباين، متوسط عينة صغيرة...']]},
+samp:{q:'ما الاختبار؟',o:[
+ ['تباين، مطابقة، استقلالية','chi'],
+ ['متوسط في عينة صغيرة','stu'],
+ ['مقارنة تباينين','fis']]},
+approx:{q:'ماذا تريد أن تقرّب؟',o:[
+ ['ثنائي الحدين','aB','بواسون أو طبيعي'],
+ ['فوق الهندسي','hb','بثنائي الحدين'],
+ ['بواسون','pn','بالطبيعي'],
+ ['كاي تربيع، ستيودنت، فيشر','tn','بالطبيعي']]},
+aB:{q:'ما قيم p و np؟',o:[
+ ['p صغير (≤ 0.05) و n ≥ 30 و np < 5','bp','حدث نادر'],
+ ['n ≥ 30 و np > 5 و nq > 5','bn','p ليس قريباً من 0 أو 1']]},
+disc:{q:'ماذا تعدّ في التمرين؟',o:[
+ ['تجربة واحدة، نجاح أو فشل','ber'],
+ ['عدد النجاحات في عدد من المحاولات','q2','مثال: كم صورة في 12 رمية؟'],
+ ['عدد المحاولات حتى أول نجاح','geo','مثال: «إلى أن يجيب أحدهم»'],
+ ['عدد مرات حدث في فترة زمنية','poi','مثال: «في المتوسط 2 في الدقيقة»']]},
+q2:{q:'كيف يتم السحب؟',o:[
+ ['مع إرجاع، أو من صندوق فيه «مئات» العناصر','bin','نسبة النجاح ثابتة'],
+ ['بدون إرجاع من مجتمع محدود N','hyp','النسبة تتغير بعد كل سحب']]}};
+function go(k,push){if(push)hist.push(k);render(k)}
+function back(){hist.pop();render(hist[hist.length-1]||'start')}
+function render(k){
+ if(D[k])return result(k);
+ var s=Q[k],h='<div class="card"><div class="prog">'+(hist.length?'<button class="back" onclick="back()">← رجوع</button>':'السؤال الأول')+'</div><div class="q">'+s.q+'</div>';
+ s.o.forEach(function(o){h+='<button class="opt" onclick="go(\''+o[1]+'\',1)">'+o[0]+(o[2]?'<small>'+o[2]+'</small>':'')+'</button>'});
+ app.innerHTML=h+'</div>'}
+function C(n,k){if(k<0||k>n)return 0;var r=1;for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function pmf(t,k,v){var p,q;
+ if(t=='ber')return k==1?v.p:k==0?1-v.p:0;
+ if(t=='bin')return C(v.n,k)*Math.pow(v.p,k)*Math.pow(1-v.p,v.n-k);
+ if(t=='geo')return k<1?0:Math.pow(1-v.p,k-1)*v.p;
+ if(t=='hyp')return C(v.N1,k)*C(v.N-v.N1,v.n-k)/C(v.N,v.n);
+ var r=Math.exp(-v.l);for(var i=1;i<=k;i++)r*=v.l/i;return r}
+function moments(t,v){var p,m,vr;
+ if(t=='ber'){m=v.p;vr=v.p*(1-v.p)}
+ if(t=='bin'){m=v.n*v.p;vr=m*(1-v.p)}
+ if(t=='geo'){m=1/v.p;vr=(1-v.p)/(v.p*v.p)}
+ if(t=='hyp'){p=v.N1/v.N;m=v.n*p;vr=m*(1-p)*(v.N-v.n)/(v.N-1)}
+ if(t=='poi'){m=v.l;vr=v.l}
+ return[m,vr]}
+function fmt(x){return isFinite(x)?(+x.toPrecision(5)).toString():'—'}
+function calc(t){
+ var v={},d=D[t];d.par.forEach(function(a){var key=a[2]||(a[0]=='λ'?'l':a[0]);v[key]=parseFloat(document.getElementById('i'+key).value)});
+ if(d.cx){document.getElementById('out').innerHTML=d.cx(v,parseFloat(document.getElementById('ik').value));return}
+ var k=parseInt(document.getElementById('ik').value),lo=(t=='geo')?1:0,cum=0,cum1=0;
+ for(var i=lo;i<=k;i++){cum+=pmf(t,i,v);if(i<k)cum1+=pmf(t,i,v)}
+ var m=moments(t,v);
+ document.getElementById('out').innerHTML='P(X = '+k+') = '+fmt(pmf(t,k,v))+'<br>P(X ≤ '+k+') = '+fmt(cum)+'<br>P(X ≥ '+k+') = '+fmt(1-cum1)+'<br>E(X) = '+fmt(m[0])+' &nbsp; V(X) = '+fmt(m[1])+' &nbsp; σ = '+fmt(Math.sqrt(m[1]))}
+function result(t){
+ var d=D[t],h='<div class="card res"><button class="back" onclick="back()">← رجوع</button><h2>'+d.n+' &nbsp;<span dir="ltr">'+d.s+'</span></h2><div>'+d.why+'</div>';
+ d.f.forEach(function(x){h+='<div class="f">'+x+'</div>'});
+ h+='</div><div class="card"><div class="q">الرموز: من أين أستخرجها من نص التمرين؟</div><table>';
+ d.sym.forEach(function(s){h+='<tr><td>'+s[0]+'</td><td>'+s[1]+'</td></tr>'});
+ h+='</table><div class="tip">مثال: '+d.ex+'</div></div>';
+ if(d.nt)h+='<div class="card"><div class="q">'+d.nt[0]+'</div>'+d.nt[1]+'</div>';
+ if(!d.nc)h+='<div class="card"><div class="q">جرّب بنفسك</div><div class="cl">';
+ d.par.forEach(function(a){var key=a[2]||(a[0]=='λ'?'l':a[0]);h+='<label>'+a[0]+'<input id="i'+key+'" type="number" step="any" value="'+a[1]+'" oninput="calc(\''+t+'\')"></label>'});
+ if(!d.nc)h+='<label>'+(d.kl||'k')+'<input id="ik" type="number" step="any" value="'+(d.kd!=null?d.kd:(t=='geo'?3:t=='ber'?1:t=='hyp'?2:t=='poi'?2:3))+'" oninput="calc(\''+t+'\')"></label></div><div class="out" id="out"></div></div>';
+ h+='<button class="opt" onclick="hist=[];render(\'start\')">↻ تمرين جديد</button>';
+ app.innerHTML=h;if(!d.nc)calc(t)}
+render('start');
+</script></body></html>
